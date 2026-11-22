@@ -1,1 +1,0 @@
-Support variable-length BLAKE3 digests up to 128 bytes (default 32), matching go-multihash.
