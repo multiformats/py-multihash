@@ -790,7 +790,7 @@ def decode(multihash):
     :return: decoded :py:class:`multihash.Multihash` object
     :rtype: :py:class:`multihash.Multihash`
     :raises TypeError: if `multihash` is not of type `bytes`
-    :raises ValueError: if the length of multihash is less than 3 characters
+    :raises ValueError: if the length of multihash is less than 2 bytes
     :raises ValueError: if the code is invalid
     :raises ValueError: if the length is invalid
     :raises ValueError: if the length is not same as the digest
@@ -798,8 +798,9 @@ def decode(multihash):
     if not isinstance(multihash, bytes):
         raise TypeError(f"multihash should be bytes, not {type(multihash)}")
 
-    if len(multihash) < 3:
-        raise ValueError("multihash must be greater than 3 bytes.")
+    # code + length; the digest may be empty, e.g. the empty identity multihash
+    if len(multihash) < 2:
+        raise ValueError("multihash must be at least 2 bytes.")
 
     buffer = BytesIO(multihash)
     try:
