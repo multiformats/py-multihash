@@ -254,12 +254,25 @@ class DecodeTestCase:
         assert "{}" not in str(excinfo.value)
         assert "<class 'list'>" in str(excinfo.value)
 
-    @pytest.mark.parametrize("value", (b"", b"a", b"aa"))
+    @pytest.mark.parametrize("value", (b"", b"a"))
     def test_decode_less_length(self, value):
-        """decode: raises ValueError if the length is less than 3"""
+        """decode: raises ValueError if the length is less than 2"""
         with pytest.raises(ValueError) as excinfo:
             decode(value)
-        assert "greater than 3 bytes" in str(excinfo.value)
+        assert "at least 2 bytes" in str(excinfo.value)
+
+    @pytest.mark.parametrize("name, code", (("identity", 0x00), ("sha2-256", 0x12)))
+    def test_decode_empty_digest(self, name, code):
+        """decode: a multihash with a zero-length digest is two bytes"""
+        mh = decode(bytes([code, 0]))
+        assert (mh.code, mh.name, mh.length, mh.digest) == (code, name, 0, b"")
+
+    def test_empty_identity_roundtrip(self):
+        """encode/decode: the empty identity multihash (as in CID bafkqaaa) round-trips"""
+        encoded = encode(b"", "identity")
+        assert encoded == b"\x00\x00"
+        assert decode(encoded).encode() == encoded
+        assert is_valid(encoded)
 
     def test_decode_invalid_code(self):
         """decode: raises ValueError if the code is invalid"""

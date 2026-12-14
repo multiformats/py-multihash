@@ -1,0 +1,1 @@
+Fixed ``decode`` rejecting a multihash with an empty digest, such as the two-byte empty identity multihash used by the CID ``bafkqaaa``. The minimum length is now 2 bytes, matching go-multihash.
